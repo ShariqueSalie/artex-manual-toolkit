@@ -166,7 +166,7 @@ if [ "$WITH_SYSTEM" -eq 1 ]; then
   step "OS packages (sudo)"
   sudo dnf install -y nmap masscan hydra john hashcat ncrack netcat socat tcpdump \
     bind-utils iproute2 jq ripgrep git curl wget unzip python3-pip \
-    aircrack-ng iw wireless-tools
+    aircrack-ng iw
 else
   skip "OS packages (re-run with --system)"
 fi
