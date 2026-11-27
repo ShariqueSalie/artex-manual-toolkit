@@ -46,6 +46,7 @@ unless you set `OUT`.
 OUT=~/assessments/acme              # where to write results
 WORDLIST=~/wordlists/common.txt     # needed for ffuf
 URL=https://app.example.com         # URL used by sqlmap/dalfox/katana
+                                    # for IP targets use URL=http://<ip>
 ```
 
 Example:

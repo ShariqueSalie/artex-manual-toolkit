@@ -91,7 +91,8 @@ if [ -s "$OUT/recon/subdomains.txt" ]; then
   httpx -l "$OUT/recon/subdomains.txt" -status-code -title -tech-detect \
     -o "$OUT/web/httpx.txt" 2>&1 || skip httpx
 else
-  httpx -u "$URL" -status-code -title -tech-detect \
+  # No subdomains found (common for IP targets): probe both HTTP and HTTPS.
+  httpx -u "http://$TARGET" -u "https://$TARGET" -status-code -title -tech-detect \
     -o "$OUT/web/httpx.txt" 2>&1 || skip httpx
 fi
 
