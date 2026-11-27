@@ -11,13 +11,16 @@
 # Optional environment variables:
 #   OUT=~/assessments/acme-2026        # output directory
 #   WORDLIST=~/wordlists/common.txt    # wordlist for ffuf
-#   URL=https://target/app             # URL for sqlmap/dalfox checks
+#   URL=https://target/app             # override crawl/fuzz/vuln URL
+#                                      # default: first live URL found by httpx
 
 set -euo pipefail
 
 TARGET="${1:-}"
 OUT="${OUT:-$HOME/assessments/$(date +%Y%m%d-%H%M%S)}"
 WORDLIST="${WORDLIST:-$HOME/wordlists/common.txt}"
+URL_SET=0
+[ -n "${URL:-}" ] && URL_SET=1
 URL="${URL:-https://$TARGET}"
 
 ACTIVE=0
@@ -105,6 +108,21 @@ else
   # No subdomains found (common for IP targets): probe both HTTP and HTTPS.
   httpx -u "http://$TARGET" -u "https://$TARGET" -status-code -title -tech-detect \
     -o "$OUT/web/httpx.txt" 2>&1 || skip httpx
+fi
+
+# Use the first live URL httpx found for all web-based phases, unless the
+# caller explicitly set URL=... (otherwise port 443 gets guessed blindly).
+if [ "$URL_SET" -eq 0 ] && [ -f "$OUT/web/httpx.txt" ]; then
+  LIVE_URL="$(awk '$1 ~ /^https?:\/\// && $2 ~ /^\[2/ {print $1; exit}' \
+    "$OUT/web/httpx.txt" 2>/dev/null || true)"
+  [ -n "$LIVE_URL" ] || LIVE_URL="$(awk '$1 ~ /^https?:\/\// {print $1; exit}' \
+    "$OUT/web/httpx.txt" 2>/dev/null || true)"
+  if [ -n "$LIVE_URL" ]; then
+    URL="$LIVE_URL"
+    printf '    Using live URL from httpx: %s\n' "$URL"
+  else
+    printf '    (no live URL from httpx; falling back to %s)\n' "$URL"
+  fi
 fi
 
 # ---------------------------------------------------------------- 2. active

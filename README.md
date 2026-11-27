@@ -46,8 +46,9 @@ Results land in `~/assessments/<timestamp>/` unless you set `OUT`.
 ```bash
 OUT=~/assessments/acme              # where to write results
 WORDLIST=~/wordlists/common.txt     # needed for ffuf
-URL=https://app.example.com         # URL used by sqlmap/dalfox/katana
-                                    # for IP targets use URL=http://<ip>
+URL=https://app.example.com         # override URL for katana/ffuf/vuln tools
+                                    # by default the first live URL from httpx
+                                    # is used (e.g. http://<ip> when 443 is closed)
 ```
 
 Example:
