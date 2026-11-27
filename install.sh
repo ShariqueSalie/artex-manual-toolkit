@@ -5,7 +5,8 @@
 #   ./install.sh                 # user-level tools only (~/.local/bin)
 #   ./install.sh --system        # also install OS packages (needs sudo)
 #
-# Pinned to the same versions and SHA-256 digests as BaaRai/ARTEX main.
+# Pinned to BaaRai/ARTEX main versions, except nuclei-templates, which uses
+# the newer upstream release v10.5.3 (ARTEX main pins v10.5.1).
 # USE ONLY ON SYSTEMS YOU ARE AUTHORIZED TO TEST.
 
 set -euo pipefail
@@ -142,13 +143,13 @@ else
 fi
 ln -sf "$SHARE/bbot-venv/bin/bbot" "$BIN/bbot"
 
-step "nuclei-templates v10.5.1"
+step "nuclei-templates v10.5.3"
 if [ ! -d "$SHARE/nuclei-templates/.git" ]; then
-  git clone --quiet --depth 1 --branch v10.5.1 \
+  git clone --quiet --depth 1 --branch v10.5.3 \
     "$GH/projectdiscovery/nuclei-templates.git" "$SHARE/nuclei-templates"
 fi
 COMMIT="$(git -C "$SHARE/nuclei-templates" rev-parse HEAD)"
-[ "$COMMIT" = "79fb682760ab3d5b0e22afbb44709353cbebf023" ] || {
+[ "$COMMIT" = "06e2a782a9a17331248f1d5b970e155b825213df" ] || {
   echo "templates commit mismatch: $COMMIT" >&2; exit 1;
 }
 COUNT="$(find "$SHARE/nuclei-templates" -name '*.yaml' | wc -l)"
@@ -161,6 +162,17 @@ export DISABLE_NUCLEI_TEMPLATES_PUBLIC_DOWNLOAD=true
 exec "$BIN/nuclei-bin" "\$@"
 EOF
 chmod +x "$BIN/nuclei"
+
+# Record the local template version so nuclei doesn't report it as blank/outdated.
+python3 - "$SHARE/nuclei-templates" <<'PY'
+import json, pathlib, sys
+cfg = pathlib.Path.home() / ".config/nuclei/.templates-config.json"
+data = json.loads(cfg.read_text()) if cfg.exists() else {}
+data["nuclei-templates-directory"] = sys.argv[1]
+data["nuclei-templates-version"] = "v10.5.3"
+cfg.parent.mkdir(parents=True, exist_ok=True)
+cfg.write_text(json.dumps(data, separators=(",", ":")))
+PY
 
 if [ "$WITH_SYSTEM" -eq 1 ]; then
   step "OS packages (sudo)"
@@ -175,7 +187,8 @@ cat > "$SHARE/VERSIONS.txt" <<EOF
 Installed $(date -u +%Y-%m-%d) from BaaRai/ARTEX pinned versions:
 nuclei 3.11.1, httpx 1.12.0, subfinder 2.17.0, katana 1.8.0,
 ffuf 2.3.0, dalfox 3.2.4, sqlmap 1.9.9, bbot 3.0.2,
-nuclei-templates v10.5.1 ($COUNT templates), python for bbot: $PYVER
+nuclei-templates v10.5.3 ($COUNT templates), python for bbot: $PYVER
+(templates updated past the ARTEX main pin of v10.5.1)
 EOF
 
 step "Verified installs"

@@ -15,7 +15,10 @@ cd ~/manual-security-template
 
 The installer pins the same versions and SHA-256 digests as the ARTEX
 Dockerfile, installs everything into `~/.local/bin`, and handles the
-Python-version workaround for bbot automatically. With `--system` it also
+Python-version workaround for bbot automatically. nuclei-templates is the
+one exception: it uses upstream v10.5.3 instead of the ARTEX main pin of
+v10.5.1, and the installer records that version in nuclei's config so it
+is no longer reported as outdated. With `--system` it also
 installs the OS-level tools, including `aircrack-ng` and `iw` for Wi-Fi
 auditing (needs a monitor-mode capable adapter). Fedora 45 retired the old
 `wireless-tools` package; `iw` replaces `iwconfig`/`iwlist`.
