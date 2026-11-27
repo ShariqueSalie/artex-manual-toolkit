@@ -48,6 +48,17 @@ printf 'Do you have written authorization to assess %s? [y/N] ' "$TARGET"
 read -r answer
 [ "$answer" = "y" ] || { echo "Aborting."; exit 1; }
 
+printf 'Authorization reference (who approved / ticket or email ref): '
+read -r AUTH_REF
+printf 'Scope (domains, IPs, or systems in scope): '
+read -r SCOPE
+printf 'Exclusions (out of scope, or press Enter for none): '
+read -r EXCLUSIONS
+
+AUTH_REF="${AUTH_REF:-not recorded}"
+SCOPE="${SCOPE:-not recorded}"
+EXCLUSIONS="${EXCLUSIONS:-none}"
+
 mkdir -p "$OUT"/{recon,scan,web,vuln,evidence}
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -58,9 +69,9 @@ cat > "$OUT/NOTES.md" <<EOF
 # Assessment notes — $TARGET
 
 Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)
-Authorization: ______________________
-Scope: ______________________________
-Exclusions: _________________________
+Authorization: $AUTH_REF
+Scope: $SCOPE
+Exclusions: $EXCLUSIONS
 
 ## Findings
 

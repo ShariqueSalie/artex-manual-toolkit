@@ -37,8 +37,9 @@ chmod +x scan.sh
 ```
 
 `example.com` is a placeholder — substitute a target you own or have
-written permission to test. Results land in `~/assessments/<timestamp>/`
-unless you set `OUT`.
+written permission to test. The script prompts for an authorization
+reference, scope, and exclusions, and writes them into `NOTES.md`.
+Results land in `~/assessments/<timestamp>/` unless you set `OUT`.
 
 ## Useful variables
 
