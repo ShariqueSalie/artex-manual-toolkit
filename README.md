@@ -15,7 +15,9 @@ cd ~/manual-security-template
 
 The installer pins the same versions and SHA-256 digests as the ARTEX
 Dockerfile, installs everything into `~/.local/bin`, and handles the
-Python-version workaround for bbot automatically.
+Python-version workaround for bbot automatically. With `--system` it also
+installs the OS-level tools, including `aircrack-ng`, `iw`, and
+`wireless-tools` for Wi-Fi auditing (needs a monitor-mode capable adapter).
 
 ## Start here
 
